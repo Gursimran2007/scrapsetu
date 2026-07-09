@@ -129,7 +129,7 @@ export interface DealAmounts {
   [key: string]: Json | undefined;
 }
 
-interface BusinessRow {
+type BusinessRow = {
   id: string;
   owner_user_id: string;
   legal_name: string;
@@ -153,7 +153,7 @@ interface BusinessRow {
   created_at: string;
 }
 
-interface BusinessDocumentRow {
+type BusinessDocumentRow = {
   id: string;
   business_id: string;
   kind: BusinessDocumentKind;
@@ -161,14 +161,14 @@ interface BusinessDocumentRow {
   uploaded_at: string;
 }
 
-interface MaterialCategoryRow {
+type MaterialCategoryRow = {
   id: string;
   slug: string;
   name: string;
   sort_order: number;
 }
 
-interface MaterialGradeRow {
+type MaterialGradeRow = {
   id: string;
   category_id: string;
   subcategory: string | null;
@@ -182,7 +182,7 @@ interface MaterialGradeRow {
   sort_order: number;
 }
 
-interface ListingRow {
+type ListingRow = {
   id: string;
   business_id: string;
   grade_id: string;
@@ -208,7 +208,7 @@ interface ListingRow {
   updated_at: string;
 }
 
-interface RfqRow {
+type RfqRow = {
   id: string;
   business_id: string;
   grade_id: string;
@@ -226,7 +226,7 @@ interface RfqRow {
   created_at: string;
 }
 
-interface QuoteRow {
+type QuoteRow = {
   id: string;
   listing_id: string | null;
   rfq_id: string | null;
@@ -245,7 +245,7 @@ interface QuoteRow {
   created_at: string;
 }
 
-interface DealRow {
+type DealRow = {
   id: string;
   quote_id: string;
   listing_id: string | null;
@@ -266,7 +266,7 @@ interface DealRow {
   updated_at: string;
 }
 
-interface DealEventRow {
+type DealEventRow = {
   id: string;
   deal_id: string;
   from_state: DealState | null;
@@ -278,7 +278,7 @@ interface DealEventRow {
   created_at: string;
 }
 
-interface DealMessageRow {
+type DealMessageRow = {
   id: string;
   deal_id: string;
   sender_business_id: string;
@@ -288,7 +288,7 @@ interface DealMessageRow {
   created_at: string;
 }
 
-interface DealDocumentRow {
+type DealDocumentRow = {
   id: string;
   deal_id: string;
   kind: DealDocumentKind;
@@ -297,7 +297,7 @@ interface DealDocumentRow {
   created_at: string;
 }
 
-interface PaymentRow {
+type PaymentRow = {
   id: string;
   deal_id: string;
   direction: PaymentDirection;
@@ -308,7 +308,7 @@ interface PaymentRow {
   recorded_at: string;
 }
 
-interface DisputeRow {
+type DisputeRow = {
   id: string;
   deal_id: string;
   raised_by: string;
@@ -323,7 +323,7 @@ interface DisputeRow {
   resolved_at: string | null;
 }
 
-interface RatingRow {
+type RatingRow = {
   id: string;
   deal_id: string;
   from_business: string;
@@ -333,7 +333,7 @@ interface RatingRow {
   created_at: string;
 }
 
-interface NotificationRow {
+type NotificationRow = {
   id: string;
   user_id: string;
   channel: NotificationChannel;
@@ -343,7 +343,7 @@ interface NotificationRow {
   created_at: string;
 }
 
-interface PricePointRow {
+type PricePointRow = {
   id: string;
   grade_id: string;
   city: string;
