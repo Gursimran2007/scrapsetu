@@ -1,0 +1,45 @@
+{
+  "common": {
+    "appName": "ScrapSetu",
+    "tagline": "India's managed marketplace for scrap & recycled materials",
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "back": "Back",
+    "submit": "Submit",
+    "search": "Search",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "getStarted": "Get started",
+    "language": "Language",
+    "english": "English",
+    "hindi": "हिन्दी",
+    "negotiable": "Negotiable",
+    "verified": "Verified",
+    "pendingReview": "Pending review",
+    "rejected": "Rejected",
+    "emptyState": "Nothing here yet",
+    "error": "Something went wrong. Please try again."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "listings": "My listings",
+    "rfqs": "My RFQs",
+    "quotes": "Quotes",
+    "deals": "Deals",
+    "notifications": "Notifications",
+    "profile": "Business profile",
+    "settings": "Settings",
+    "market": "Market",
+    "prices": "Prices",
+    "about": "About",
+    "contact": "Contact",
+    "admin": "Admin"
+  },
+  "footer": {
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "rights": "All rights reserved."
+  }
+}
