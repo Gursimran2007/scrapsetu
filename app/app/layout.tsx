@@ -20,6 +20,13 @@ export default async function AppLayout({
     redirect("/sign-in?next=/app");
   }
 
+  const { count: unreadCount } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("channel", "in_app")
+    .eq("status", "sent");
+
   const t = await getTranslations();
 
   return (
@@ -27,7 +34,7 @@ export default async function AppLayout({
       <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
           <Logo href="/app" />
-          <AppNav />
+          <AppNav unreadCount={unreadCount ?? 0} />
           <div className="flex items-center gap-2">
             <LanguageToggle />
             <Button asChild variant="ghost" size="icon" aria-label={t("nav.profile")}>

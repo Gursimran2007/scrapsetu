@@ -26,8 +26,18 @@ function isActive(pathname: string, href: string, exact: boolean) {
   return exact ? pathname === href : pathname.startsWith(href);
 }
 
+function UnreadDot({ show }: { show: boolean }) {
+  if (!show) return null;
+  return (
+    <span
+      className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-brand"
+      aria-hidden
+    />
+  );
+}
+
 /** Bottom tab bar on mobile, top inline nav on ≥sm. Mobile-first (§10). */
-export function AppNav() {
+export function AppNav({ unreadCount = 0 }: { unreadCount?: number }) {
   const pathname = usePathname();
   const t = useTranslations("nav");
 
@@ -46,7 +56,10 @@ export function AppNav() {
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <Icon className="size-4" aria-hidden />
+            <span className="relative">
+              <Icon className="size-4" aria-hidden />
+              {key === "notifications" && <UnreadDot show={unreadCount > 0} />}
+            </span>
             {t(key)}
           </Link>
         ))}
@@ -65,7 +78,10 @@ export function AppNav() {
                 : "text-muted-foreground"
             )}
           >
-            <Icon className="size-5" aria-hidden />
+            <span className="relative">
+              <Icon className="size-5" aria-hidden />
+              {key === "notifications" && <UnreadDot show={unreadCount > 0} />}
+            </span>
             {t(key)}
           </Link>
         ))}

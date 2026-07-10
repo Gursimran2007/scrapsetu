@@ -367,6 +367,11 @@
       "lc_copy": "LC copy",
       "other": "Other"
     },
+    "ratingTitle": "Rate this deal",
+    "ratingCommentHint": "How was the material, communication and timing? (optional)",
+    "ratingSubmit": "Submit rating",
+    "ratingThanks": "Thanks — rating recorded",
+    "yourRating": "Your rating",
     "states": {
       "created": "Created",
       "advance_pending": "Advance pending",
@@ -443,7 +448,22 @@
     "saveListing": "Save changes",
     "createListing": "Create listing"
   },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "Nothing yet. Matches, quotes and deal updates land here.",
+    "markAllRead": "Mark all read"
+  },
   "dashboard": {
+    "statDeals": "Active deals",
+    "statQuotes": "Quotes to answer",
+    "statListings": "Live listings",
+    "statRfqs": "Open RFQs",
+    "actionNeededTitle": "Needs your action",
+    "quotesToAnswer": "{count} open quote(s) waiting for your reply",
+    "allClear": "All clear — nothing waiting on you.",
+    "ctaNewListing": "List material",
+    "ctaNewRfq": "Post a requirement",
+    "ctaPrices": "Today's prices",
     "welcome": "Welcome, {name}",
     "kycPendingTitle": "Verification pending",
     "kycPendingBody": "Your account is under review. Upload KYC documents to get verified faster — only verified businesses can quote and transact.",

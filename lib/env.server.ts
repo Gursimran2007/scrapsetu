@@ -7,6 +7,7 @@ const serverEnvSchema = z.object({
   NOTIFICATION_PROVIDER: z.enum(["console", "gupshup", "msg91"]).default("console"),
   PAYMENT_PROVIDER: z.enum(["manual", "razorpay"]).default("manual"),
   GST_VERIFICATION_PROVIDER: z.enum(["format-check", "api"]).default("format-check"),
+  CRON_SECRET: z.string().optional(),
 });
 
 export const serverEnv = serverEnvSchema.parse({
@@ -14,4 +15,5 @@ export const serverEnv = serverEnvSchema.parse({
   NOTIFICATION_PROVIDER: process.env.NOTIFICATION_PROVIDER,
   PAYMENT_PROVIDER: process.env.PAYMENT_PROVIDER,
   GST_VERIFICATION_PROVIDER: process.env.GST_VERIFICATION_PROVIDER,
+  CRON_SECRET: process.env.CRON_SECRET,
 });

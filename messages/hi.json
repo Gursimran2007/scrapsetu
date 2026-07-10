@@ -367,6 +367,11 @@
       "lc_copy": "LC प्रति",
       "other": "अन्य"
     },
+    "ratingTitle": "इस सौदे को रेट करें",
+    "ratingCommentHint": "माल, संवाद और समय कैसा रहा? (वैकल्पिक)",
+    "ratingSubmit": "रेटिंग दें",
+    "ratingThanks": "धन्यवाद — रेटिंग दर्ज हुई",
+    "yourRating": "आपकी रेटिंग",
     "states": {
       "created": "बनाया गया",
       "advance_pending": "एडवांस लंबित",
@@ -443,7 +448,22 @@
     "saveListing": "बदलाव सहेजें",
     "createListing": "लिस्टिंग बनाएँ"
   },
+  "notifications": {
+    "title": "सूचनाएँ",
+    "empty": "अभी कुछ नहीं। मैच, कोटेशन और सौदों के अपडेट यहाँ आएँगे।",
+    "markAllRead": "सभी पढ़ी हुई करें"
+  },
   "dashboard": {
+    "statDeals": "सक्रिय सौदे",
+    "statQuotes": "जवाब देने हैं",
+    "statListings": "लाइव लिस्टिंग",
+    "statRfqs": "खुले RFQ",
+    "actionNeededTitle": "आपकी कार्रवाई चाहिए",
+    "quotesToAnswer": "{count} खुले कोटेशन आपके जवाब की प्रतीक्षा में",
+    "allClear": "सब ठीक — आप पर कुछ बकाया नहीं।",
+    "ctaNewListing": "माल लिस्ट करें",
+    "ctaNewRfq": "माँग डालें",
+    "ctaPrices": "आज के भाव",
     "welcome": "स्वागत है, {name}",
     "kycPendingTitle": "सत्यापन लंबित",
     "kycPendingBody": "आपका खाता समीक्षा में है। जल्दी सत्यापन के लिए KYC दस्तावेज़ अपलोड करें — केवल सत्यापित व्यापार ही कोटेशन और सौदे कर सकते हैं।",

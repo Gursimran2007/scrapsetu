@@ -11,6 +11,8 @@ import { DealTimeline } from "@/components/deals/deal-timeline";
 import { DealChat } from "@/components/deals/deal-chat";
 import { DealActions } from "@/components/deals/deal-actions";
 import { DealDocuments } from "@/components/deals/deal-documents";
+import { RatingForm } from "@/components/deals/rating-form";
+import { Star } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,6 +47,7 @@ export default async function DealRoomPage({
     { data: documents },
     { data: messages },
     { data: dispute },
+    { data: ownRating },
     {
       data: { user },
     },
@@ -71,6 +74,12 @@ export default async function DealRoomPage({
       .select("*")
       .eq("deal_id", deal.id)
       .eq("status", "open")
+      .maybeSingle(),
+    supabase
+      .from("ratings")
+      .select("stars, comment")
+      .eq("deal_id", deal.id)
+      .eq("from_business", business.id)
       .maybeSingle(),
     supabase.auth.getUser(),
   ]);
@@ -248,6 +257,28 @@ export default async function DealRoomPage({
             </Card>
           )}
 
+          {deal.state === "closed" &&
+            (ownRating ? (
+              <Card>
+                <CardContent className="flex items-center gap-2 p-4 text-sm">
+                  <span className="text-muted-foreground">
+                    {t("yourRating")}:
+                  </span>
+                  <span className="flex items-center gap-0.5 font-medium">
+                    {ownRating.stars}
+                    <Star className="size-4 fill-brand text-brand" aria-hidden />
+                  </span>
+                  {ownRating.comment && (
+                    <span className="text-muted-foreground">
+                      “{ownRating.comment}”
+                    </span>
+                  )}
+                </CardContent>
+              </Card>
+            ) : (
+              <RatingForm dealId={deal.id} />
+            ))}
+
           <DealActions
             deal={{
               id: deal.id,
@@ -287,6 +318,12 @@ export default async function DealRoomPage({
                       ? ` · ${counterparty.country}`
                       : ""}
                   </p>
+                  {counterparty.rating_avg !== null && (
+                    <p className="flex items-center gap-1">
+                      <Star className="size-3.5 fill-brand text-brand" aria-hidden />
+                      {counterparty.rating_avg} ({counterparty.rating_count})
+                    </p>
+                  )}
                   {showContacts ? (
                     <>
                       {counterparty.address && <p>{counterparty.address}</p>}
