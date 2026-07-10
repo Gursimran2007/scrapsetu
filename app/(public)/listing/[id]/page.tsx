@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Lock, MapPin, Ship } from "lucide-react";
 import { getPublicListing } from "@/lib/listings-public";
+import { getOwnBusiness } from "@/lib/business";
 import { getTaxonomy } from "@/lib/taxonomy";
 import { listingPhotoUrl } from "@/lib/storage";
 import {
@@ -26,6 +27,7 @@ export default async function PublicListingPage({
   if (!listing) notFound();
 
   const t = await getTranslations("market");
+  const business = await getOwnBusiness();
   const taxonomy = await getTaxonomy();
   const category = taxonomy.find(
     (c) => c.id === listing.material_grades?.category_id
@@ -162,11 +164,29 @@ export default async function PublicListingPage({
                 <Lock className="size-4 text-brand" aria-hidden />
                 {t("maskedNotice")}
               </p>
-              <Button asChild className="w-full bg-brand text-brand-foreground hover:bg-brand/90">
-                <Link href={`/sign-in?next=/listing/${listing.id}`}>
-                  {t("signInToQuote")}
-                </Link>
-              </Button>
+              {business?.kyc_status === "verified" ? (
+                <Button
+                  asChild
+                  className="w-full bg-brand text-brand-foreground hover:bg-brand/90"
+                >
+                  <Link href={`/app/quotes/new?listing=${listing.id}`}>
+                    {t("requestQuote")}
+                  </Link>
+                </Button>
+              ) : business ? (
+                <Button asChild className="w-full" variant="outline">
+                  <Link href="/app/profile">{t("verifyToQuote")}</Link>
+                </Button>
+              ) : (
+                <Button
+                  asChild
+                  className="w-full bg-brand text-brand-foreground hover:bg-brand/90"
+                >
+                  <Link href={`/sign-in?next=/listing/${listing.id}`}>
+                    {t("signInToQuote")}
+                  </Link>
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>

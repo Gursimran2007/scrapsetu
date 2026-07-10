@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { requireBusiness } from "@/lib/business";
 import { listingSchema } from "@/lib/schemas/listing";
+import { matchListingToBuyers } from "@/lib/matching";
 import { LISTING_EXPIRY_DAYS } from "@/lib/constants";
 import type { ActionResult } from "@/app/actions/business";
 import type { TablesInsert } from "@/lib/database.types";
@@ -53,11 +54,20 @@ export async function createListingAction(input: unknown): Promise<ActionResult>
   const supabase = await createClient();
   // §2.5: unverified businesses can draft; only verified can go live.
   const status = business.kyc_status === "verified" ? "active" : "draft";
-  const { error } = await supabase.from("listings").insert({
-    ...toRow(business.id, business.is_international, parsed.data),
-    status,
-  });
+  const { data: listing, error } = await supabase
+    .from("listings")
+    .insert({
+      ...toRow(business.id, business.is_international, parsed.data),
+      status,
+    })
+    .select("id")
+    .single();
   if (error) return { error: `Could not create the listing: ${error.message}` };
+
+  // §4 matching: notify buyers with active RFQs in this grade.
+  if (status === "active") {
+    await matchListingToBuyers(listing.id);
+  }
 
   revalidatePath("/app/listings");
   redirect("/app/listings");
@@ -139,6 +149,10 @@ export async function changeListingStatusAction(
     .eq("id", id)
     .eq("business_id", business.id);
   if (error) return { error: error.message };
+
+  if (update.status === "active") {
+    await matchListingToBuyers(id);
+  }
 
   revalidatePath("/app/listings");
   return {};
