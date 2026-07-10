@@ -1,13 +1,20 @@
-import { notFound } from "next/navigation";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { requireBusiness } from "@/lib/business";
 import { createClient } from "@/lib/supabase/server";
 import { dealRef } from "@/lib/deal-ref";
+import { contactsVisible } from "@/lib/deal-machine";
 import { formatInr, formatPricePerUnit, formatQty } from "@/lib/format";
 import { DealStateBadge } from "@/components/deals/deal-state-badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DealTimeline } from "@/components/deals/deal-timeline";
+import { DealChat } from "@/components/deals/deal-chat";
+import { DealActions } from "@/components/deals/deal-actions";
+import { DealDocuments } from "@/components/deals/deal-documents";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 
 export default async function DealRoomPage({
   params,
@@ -27,9 +34,63 @@ export default async function DealRoomPage({
   if (!deal) notFound();
 
   const isBuyer = deal.buyer_business_id === business.id;
+  const role = isBuyer ? ("buyer" as const) : ("seller" as const);
+  const counterpartyId = isBuyer
+    ? deal.seller_business_id
+    : deal.buyer_business_id;
+
+  const [
+    { data: counterparty },
+    { data: events },
+    { data: documents },
+    { data: messages },
+    { data: dispute },
+    {
+      data: { user },
+    },
+  ] = await Promise.all([
+    supabase.from("businesses").select("*").eq("id", counterpartyId).maybeSingle(),
+    supabase
+      .from("deal_events")
+      .select("*")
+      .eq("deal_id", deal.id)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("deal_documents")
+      .select("*")
+      .eq("deal_id", deal.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("deal_messages")
+      .select("*")
+      .eq("deal_id", deal.id)
+      .order("created_at", { ascending: true })
+      .limit(200),
+    supabase
+      .from("disputes")
+      .select("*")
+      .eq("deal_id", deal.id)
+      .eq("status", "open")
+      .maybeSingle(),
+    supabase.auth.getUser(),
+  ]);
+
+  const signedDocuments = await Promise.all(
+    (documents ?? []).map(async (doc) => {
+      const { data } = await supabase.storage
+        .from("deal-docs")
+        .createSignedUrl(doc.storage_path, 60 * 10);
+      return { ...doc, signedUrl: data?.signedUrl ?? null };
+    })
+  );
+
+  const showContacts = contactsVisible(deal.state);
+  const varianceFlagged = Boolean(
+    deal.actual_weight && deal.amounts.revised_gross !== undefined
+  );
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-5xl space-y-4">
       <nav className="text-sm text-muted-foreground">
         <Link href="/app/deals" className="hover:underline">
           {t("title")}
@@ -48,35 +109,168 @@ export default async function DealRoomPage({
         </Badge>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t("summaryTitle")}</CardTitle>
-        </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          <div>
-            <p className="text-muted-foreground">{t("agreedQty")}</p>
-            <p className="font-semibold">{formatQty(deal.agreed_qty, deal.unit)}</p>
-          </div>
-          <div>
-            <p className="text-muted-foreground">{t("agreedPrice")}</p>
-            <p className="font-semibold">
-              {formatPricePerUnit(deal.agreed_price, deal.unit)}
-            </p>
-          </div>
-          <div>
-            <p className="text-muted-foreground">{t("gross")}</p>
-            <p className="font-semibold">{formatInr(deal.amounts.gross)}</p>
-          </div>
-          <div>
-            <p className="text-muted-foreground">{t("advanceDue")}</p>
-            <p className="font-semibold">{formatInr(deal.amounts.advance_due)}</p>
-          </div>
-        </CardContent>
-      </Card>
+      {deal.state === "disputed" && dispute && (
+        <Alert variant="destructive">
+          <AlertTitle>{t("disputeOpenTitle")}</AlertTitle>
+          <AlertDescription>
+            {dispute.reason} — {t("disputeOpenBody")}
+          </AlertDescription>
+        </Alert>
+      )}
 
-      <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-        {t("roomComingSoon")}
-      </p>
+      {varianceFlagged && (
+        <Alert>
+          <AlertTitle>{t("varianceTitle")}</AlertTitle>
+          <AlertDescription>
+            {t("varianceBody", {
+              actual: formatQty(deal.actual_weight ?? 0, deal.unit),
+              agreed: formatQty(deal.agreed_qty, deal.unit),
+              gross: formatInr(deal.amounts.gross),
+            })}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{t("summaryTitle")}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                <div>
+                  <p className="text-muted-foreground">{t("agreedQty")}</p>
+                  <p className="font-semibold">
+                    {formatQty(deal.agreed_qty, deal.unit)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">{t("agreedPrice")}</p>
+                  <p className="font-semibold">
+                    {formatPricePerUnit(deal.agreed_price, deal.unit)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">
+                    {deal.actual_weight ? t("actualWeight") : t("gross")}
+                  </p>
+                  <p className="font-semibold">
+                    {deal.actual_weight
+                      ? formatQty(deal.actual_weight, deal.unit)
+                      : formatInr(deal.amounts.gross)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">{t("advanceDue")}</p>
+                  <p className="font-semibold">
+                    {formatInr(deal.amounts.advance_due)}
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {deal.payment_terms.advance_pct === 0
+                        ? t("againstDelivery")
+                        : `${deal.payment_terms.advance_pct}%`}
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              {deal.virtual_account_ref && (
+                <>
+                  <Separator />
+                  <p className="text-sm">
+                    <span className="text-muted-foreground">
+                      {t("escrowRef")}:{" "}
+                    </span>
+                    <span className="font-mono font-medium">
+                      {deal.virtual_account_ref}
+                    </span>
+                    {deal.state === "advance_pending" && isBuyer && (
+                      <span className="mt-1 block text-xs text-muted-foreground">
+                        {t("escrowInstructions", {
+                          amount: formatInr(deal.amounts.advance_due),
+                        })}
+                      </span>
+                    )}
+                  </p>
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+          <DealActions
+            deal={{
+              id: deal.id,
+              state: deal.state,
+              unit: deal.unit,
+              agreed_qty: deal.agreed_qty,
+            }}
+            role={role}
+          />
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{t("timelineTitle")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <DealTimeline events={events ?? []} />
+            </CardContent>
+          </Card>
+
+          <DealDocuments dealId={deal.id} documents={signedDocuments} />
+        </div>
+
+        <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">{t("counterpartyTitle")}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1 text-sm">
+              {counterparty ? (
+                <>
+                  <p className="font-medium">
+                    {counterparty.trade_name ?? counterparty.legal_name}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {counterparty.city}, {counterparty.state}
+                    {counterparty.is_international
+                      ? ` · ${counterparty.country}`
+                      : ""}
+                  </p>
+                  {showContacts ? (
+                    <>
+                      {counterparty.address && <p>{counterparty.address}</p>}
+                      {counterparty.gstin && (
+                        <p className="font-mono text-xs">
+                          GSTIN: {counterparty.gstin}
+                        </p>
+                      )}
+                      <p className="text-xs text-chart-4">
+                        {t("contactsVisible")}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      {t("contactsMasked")}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="text-muted-foreground">—</p>
+              )}
+            </CardContent>
+          </Card>
+
+          <DealChat
+            dealId={deal.id}
+            ownBusinessId={business.id}
+            ownUserId={user?.id ?? ""}
+            counterpartyName={
+              counterparty?.trade_name ?? counterparty?.legal_name ?? "—"
+            }
+            initialMessages={messages ?? []}
+          />
+        </div>
+      </div>
     </div>
   );
 }

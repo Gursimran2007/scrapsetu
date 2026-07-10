@@ -9,6 +9,8 @@ import { requireVerifiedBusiness } from "@/lib/business";
 import { quoteSchema, counterQuoteSchema } from "@/lib/schemas/quote";
 import { computeDealAmounts } from "@/lib/deal-amounts";
 import { dealRef } from "@/lib/deal-ref";
+import { performTransition } from "@/lib/deal-transitions";
+import { getPaymentProvider } from "@/lib/payments/provider";
 import { DEFAULT_COMMISSION_RATE } from "@/lib/constants";
 import { notify } from "@/lib/notifications/notify";
 import { formatPricePerUnit, formatQty } from "@/lib/format";
@@ -321,6 +323,17 @@ export async function acceptQuoteAction(input: unknown): Promise<ActionResult> {
   if (quote.rfq_id) {
     await admin.from("rfqs").update({ status: "matched" }).eq("id", quote.rfq_id);
   }
+
+  // §5: assign the escrow virtual account and move to advance_pending.
+  const virtualAccount = await getPaymentProvider().createVirtualAccount(deal.id);
+  await performTransition({
+    dealId: deal.id,
+    to: "advance_pending",
+    actor: { userId: null, role: "system" },
+    note: `Escrow virtual account ${virtualAccount.ref} assigned`,
+    metadata: { virtual_account_ref: virtualAccount.ref },
+    dealUpdate: { virtual_account_ref: virtualAccount.ref },
+  });
 
   const counterpart = await businessOwnerRecipient(quote.from_business);
   if (counterpart) {
