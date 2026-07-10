@@ -197,6 +197,57 @@ export default async function DealRoomPage({
             </CardContent>
           </Card>
 
+          {["settlement_pending", "settled", "closed"].includes(deal.state) && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">{t("breakdownTitle")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <dl className="space-y-1.5 text-sm">
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">
+                      {t("gross")}
+                      {deal.amounts.revised_gross !== undefined
+                        ? ` (${t("revised")})`
+                        : ""}
+                    </dt>
+                    <dd className="font-medium tabular-nums">
+                      {formatInr(deal.amounts.revised_gross ?? deal.amounts.gross)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">{t("advanceReceived")}</dt>
+                    <dd className="font-medium tabular-nums">
+                      {formatInr(deal.amounts.advance_received)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">{t("balance")}</dt>
+                    <dd className="font-medium tabular-nums">
+                      {formatInr(deal.amounts.balance_due)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">
+                      {t("commission", {
+                        rate: (deal.commission_rate * 100).toFixed(1),
+                      })}
+                    </dt>
+                    <dd className="font-medium tabular-nums">
+                      {formatInr(deal.amounts.commission)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between border-t pt-1.5">
+                    <dt className="font-medium">{t("netToSeller")}</dt>
+                    <dd className="font-semibold tabular-nums text-brand">
+                      {formatInr(deal.amounts.net_to_seller)}
+                    </dd>
+                  </div>
+                </dl>
+              </CardContent>
+            </Card>
+          )}
+
           <DealActions
             deal={{
               id: deal.id,

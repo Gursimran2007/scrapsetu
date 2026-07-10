@@ -553,7 +553,7 @@ export type Database = {
       >;
       price_points: Table<
         PricePointRow,
-        "id" | "unit" | "source" | "created_at",
+        "id" | "unit" | "source" | "recorded_on" | "created_at",
         [FkTo<"grade_id", "material_grades">]
       >;
     };
