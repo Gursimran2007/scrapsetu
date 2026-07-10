@@ -355,11 +355,28 @@ type PricePointRow = {
   created_at: string;
 }
 
-type Table<Row, DefaultCols extends keyof Row> = {
+interface Rel {
+  foreignKeyName: string;
+  columns: string[];
+  isOneToOne: boolean;
+  referencedRelation: string;
+  referencedColumns: string[];
+}
+
+type Table<Row, DefaultCols extends keyof Row, Rels extends Rel[] = []> = {
   Row: Row;
   Insert: WithDefaults<Row, DefaultCols>;
   Update: Partial<Row>;
-  Relationships: [];
+  Relationships: Rels;
+};
+
+/** FK metadata so PostgREST embedded selects resolve in types. */
+type FkTo<Col extends string, Ref extends string> = {
+  foreignKeyName: `${string}_${Col}_fkey`;
+  columns: [Col];
+  isOneToOne: false;
+  referencedRelation: Ref;
+  referencedColumns: ["id"];
 };
 
 export type Database = {
@@ -384,7 +401,11 @@ export type Database = {
         | "rating_count"
         | "created_at"
       >;
-      business_documents: Table<BusinessDocumentRow, "id" | "uploaded_at">;
+      business_documents: Table<
+        BusinessDocumentRow,
+        "id" | "uploaded_at",
+        [FkTo<"business_id", "businesses">]
+      >;
       material_categories: Table<MaterialCategoryRow, "id" | "sort_order">;
       material_grades: Table<
         MaterialGradeRow,
@@ -395,7 +416,8 @@ export type Database = {
         | "description"
         | "hsn_code"
         | "image_path"
-        | "sort_order"
+        | "sort_order",
+        [FkTo<"category_id", "material_categories">]
       >;
       listings: Table<
         ListingRow,
@@ -416,7 +438,11 @@ export type Database = {
         | "status"
         | "expires_at"
         | "created_at"
-        | "updated_at"
+        | "updated_at",
+        [
+          FkTo<"business_id", "businesses">,
+          FkTo<"grade_id", "material_grades">,
+        ]
       >;
       rfqs: Table<
         RfqRow,
@@ -429,7 +455,11 @@ export type Database = {
         | "payment_terms"
         | "status"
         | "expires_at"
-        | "created_at"
+        | "created_at",
+        [
+          FkTo<"business_id", "businesses">,
+          FkTo<"grade_id", "material_grades">,
+        ]
       >;
       quotes: Table<
         QuoteRow,
@@ -443,7 +473,15 @@ export type Database = {
         | "valid_until"
         | "status"
         | "parent_quote_id"
-        | "created_at"
+        | "created_at",
+        [
+          FkTo<"listing_id", "listings">,
+          FkTo<"rfq_id", "rfqs">,
+          FkTo<"deal_id", "deals">,
+          FkTo<"from_business", "businesses">,
+          FkTo<"to_business", "businesses">,
+          FkTo<"parent_quote_id", "quotes">,
+        ]
       >;
       deals: Table<
         DealRow,
@@ -457,15 +495,36 @@ export type Database = {
         | "commission_rate"
         | "payment_terms"
         | "created_at"
-        | "updated_at"
+        | "updated_at",
+        [
+          FkTo<"quote_id", "quotes">,
+          FkTo<"listing_id", "listings">,
+          FkTo<"rfq_id", "rfqs">,
+          FkTo<"buyer_business_id", "businesses">,
+          FkTo<"seller_business_id", "businesses">,
+          FkTo<"grade_id", "material_grades">,
+        ]
       >;
       deal_events: Table<
         DealEventRow,
-        "id" | "from_state" | "actor_id" | "note" | "metadata" | "created_at"
+        "id" | "from_state" | "actor_id" | "note" | "metadata" | "created_at",
+        [FkTo<"deal_id", "deals">]
       >;
-      deal_messages: Table<DealMessageRow, "id" | "attachments" | "created_at">;
-      deal_documents: Table<DealDocumentRow, "id" | "created_at">;
-      payments: Table<PaymentRow, "id" | "method" | "reference" | "recorded_at">;
+      deal_messages: Table<
+        DealMessageRow,
+        "id" | "attachments" | "created_at",
+        [FkTo<"deal_id", "deals">, FkTo<"sender_business_id", "businesses">]
+      >;
+      deal_documents: Table<
+        DealDocumentRow,
+        "id" | "created_at",
+        [FkTo<"deal_id", "deals">]
+      >;
+      payments: Table<
+        PaymentRow,
+        "id" | "method" | "reference" | "recorded_at",
+        [FkTo<"deal_id", "deals">]
+      >;
       disputes: Table<
         DisputeRow,
         | "id"
@@ -476,16 +535,26 @@ export type Database = {
         | "revised_amount"
         | "resolved_by"
         | "created_at"
-        | "resolved_at"
+        | "resolved_at",
+        [FkTo<"deal_id", "deals">, FkTo<"raised_by", "businesses">]
       >;
-      ratings: Table<RatingRow, "id" | "comment" | "created_at">;
+      ratings: Table<
+        RatingRow,
+        "id" | "comment" | "created_at",
+        [
+          FkTo<"deal_id", "deals">,
+          FkTo<"from_business", "businesses">,
+          FkTo<"to_business", "businesses">,
+        ]
+      >;
       notifications: Table<
         NotificationRow,
         "id" | "channel" | "status" | "created_at"
       >;
       price_points: Table<
         PricePointRow,
-        "id" | "unit" | "source" | "created_at"
+        "id" | "unit" | "source" | "created_at",
+        [FkTo<"grade_id", "material_grades">]
       >;
     };
     Views: Record<string, never>;

@@ -36,3 +36,26 @@ rules. Newest entries at the bottom.
 - **Deal state machine states**: §5's `renegotiated` and `admin_resolved` are
   modelled as real states (not just transitions) so the audit timeline shows
   them explicitly. Terminal states: `closed`, `cancelled`, `cancelled_refund`.
+
+## M2 — Taxonomy, listings, public market
+
+- **Taxonomy seeded via `pnpm seed`, not migrations**: migrations stay
+  schema-only; the idempotent seed upserts §3 exactly (by slug), so re-running
+  is safe and admins can extend grades later without migration conflicts.
+- **PCB Scrap split into three grades** (High/Medium/Low) — §3 lists
+  "PCB Scrap (high/medium/low grade)" as one line; separate grades are what
+  buyers actually quote against.
+- **Units**: plastics, e-waste, crumb rubber and textiles trade in KG;
+  metals/paper/tyres in MT (matches §11's demo price ballparks).
+- **Listing photos bucket is public**: listing previews are public by design
+  (§1 anonymous browsing); KYC documents remain in the private bucket. What
+  stays masked is identity/address, which is column-level (public queries
+  never select those columns).
+- **Public pages render dynamically (SSR), not ISR**: the app-wide locale
+  cookie (next-intl) marks every request dynamic, which disables
+  static-generation for /prices despite `revalidate`. Content and SEO tags are
+  unaffected; page data fetches are resilient to an unconfigured database.
+  Revisit in M7 if Lighthouse requires it (e.g. edge caching headers).
+- **Price editor prefills from the latest published day** so the daily ops
+  flow is "adjust yesterday's numbers", not re-key the whole grid (§ appendix:
+  update daily by calling 5 dealers).
